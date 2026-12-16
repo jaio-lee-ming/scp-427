@@ -33,7 +33,7 @@ end
 
 function SWEP:PrimaryAttack()
     self:SetNextPrimaryFire(CurTime() + 1)
-    self:SetIsOpen(not self:GetIsOpen())
+    self:SetIsOpen(!self:GetIsOpen())
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 
     local owner = self:GetOwner()
