@@ -1,3 +1,45 @@
+local healedColor = Color(0, 255, 0)
+local blockedColor = Color(255, 0, 0)
+local outsideConeColor = Color(255, 255, 0)
+local coneColor = Color(0, 150, 255)
+
+local function debugLine(startPos, endPos, color)
+    if (!SCP427.Config.debug) then
+        return
+    end
+
+    debugoverlay.Line(startPos, endPos, SCP427.Config.tickInterval, color, true)
+end
+
+local function debugSphere(position, radius, color)
+    if (!SCP427.Config.debug) then
+        return
+    end
+
+    debugoverlay.Sphere(position, radius, SCP427.Config.tickInterval, color, true)
+end
+
+local function debugConeEdge(origin, eyeAngles, axis, degrees, range)
+    local edgeAngle = Angle(eyeAngles)
+    edgeAngle:RotateAroundAxis(axis, degrees)
+
+    debugLine(origin, origin + edgeAngle:Forward() * range, coneColor)
+end
+
+local function debugCone(owner, origin, range, coneAngle)
+    if (!SCP427.Config.debug) then
+        return
+    end
+
+    local eyeAngles = owner:EyeAngles()
+    local halfAngle = coneAngle / 2
+
+    debugConeEdge(origin, eyeAngles, eyeAngles:Up(), halfAngle, range)
+    debugConeEdge(origin, eyeAngles, eyeAngles:Up(), -halfAngle, range)
+    debugConeEdge(origin, eyeAngles, eyeAngles:Right(), halfAngle, range)
+    debugConeEdge(origin, eyeAngles, eyeAngles:Right(), -halfAngle, range)
+end
+
 local function healTarget(target)
     target:SetHealth(target:Health() + SCP427.Config.light.healthPerTick)
     SCP427.DebugPrint(target, "healed for", SCP427.Config.light.healthPerTick)
@@ -13,6 +55,8 @@ local function applyHeldLight(owner)
 
     local origin = owner:EyePos()
     local aim = owner:GetAimVector()
+    debugCone(owner, origin, range, coneAngle)
+
     for _, target in ipairs(ents.FindInSphere(origin, range)) do
         if (target == owner) then
             continue
@@ -26,15 +70,22 @@ local function applyHeldLight(owner)
             continue
         end
 
+        local targetEyes = target:EyePos()
+
         -- Check if target is inside cone
-        local directionToTarget = (target:EyePos() - origin):GetNormalized()
+        local directionToTarget = (targetEyes - origin):GetNormalized()
         if (aim:Dot(directionToTarget) < coneEdge) then
+            debugLine(origin, targetEyes, outsideConeColor)
             continue
         end
 
-        if (owner:Visible(target)) then
-            healTarget(target)
+        if (!owner:Visible(target)) then
+            debugLine(origin, targetEyes, blockedColor)
+            continue
         end
+
+        healTarget(target)
+        debugLine(origin, targetEyes, healedColor)
     end
 end
 
@@ -57,6 +108,7 @@ local function healingTick()
             applyHeldLight(owner)
         else -- holstered
             healTarget(owner)
+            debugSphere(owner:WorldSpaceCenter(), 20, healedColor)
         end
     end
 end
