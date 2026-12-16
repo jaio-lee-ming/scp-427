@@ -2,10 +2,8 @@ SCP427.Config = {
     debug = true,
     tickInterval = 1,
 
-    -- add a decay per tick when it is off?
     light = {
         healthPerTick = 20,
-        exposurePerTick = 10,
         held = {
             range = 500,
             coneAngle = 90,
@@ -17,7 +15,8 @@ SCP427.Config = {
     },
 
     exposure = {
-        -- future use
+        gainPerTick = 10,
+        decayPerTick = 1,
     },
     transform = {
         -- future use
