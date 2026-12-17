@@ -45,11 +45,23 @@ end
 local function healTarget(target)
     target:SetHealth(target:Health() + SCP427.Config.light.healthPerTick)
     target.scp427LastHealed = CurTime()
-    --SCP427.DebugPrint(target, "healed for", SCP427.Config.light.healthPerTick)
+    SCP427.DebugPrint(target, "healed for", SCP427.Config.light.healthPerTick)
 
     target.scp427Exposure = (target.scp427Exposure or 0) + SCP427.Config.exposure.gainPerTick
     exposedEntities[target] = true
-    --SCP427.DebugPrint(target, "exposed for", SCP427.Config.exposure.gainPerTick)
+    SCP427.DebugPrint(target, "exposed for", SCP427.Config.exposure.gainPerTick)
+end
+
+local function canBeAffected(target)
+    if (!target:IsPlayer() && !target:IsNPC()) then
+        return false
+    end
+
+    if (target:Health() <= 0) then
+        return false
+    end
+
+    return true
 end
 
 local function isInLineOfSight(origin, target, ignoreEnt)
@@ -60,7 +72,6 @@ local function isInLineOfSight(origin, target, ignoreEnt)
         mask = MASK_BLOCKLOS,
     })
 
-    SCP427.DebugPrint(target, "trace hit:", trace.Entity, "hit anything:", trace.Hit)
     return !trace.Hit
 end
 
@@ -70,17 +81,12 @@ local function applyDroppedLight(locket)
     debugSphere(origin, radius, coneColor)
 
     for _, target in ipairs(ents.FindInSphere(origin, radius)) do
-        if (!target:IsPlayer() && !target:IsNPC()) then
-            continue
-        end
-
-        if (target:Health() <= 0) then
+        if (!canBeAffected(target)) then
             continue
         end
 
         if (isInLineOfSight(origin, target, locket)) then
             healTarget(target)
-            SCP427.DebugPrint("apply dropped light")
             debugLine(origin, target:EyePos(), healedColor)
         else
             debugLine(origin, target:EyePos(), blockedColor)
@@ -103,12 +109,8 @@ local function applyHeldLight(owner)
         if (target == owner) then
             continue
         end
-
-        if (!target:IsPlayer() && !target:IsNPC()) then
-            continue
-        end
-
-        if (target:Health() <= 0) then
+        
+        if (!canBeAffected(target)) then
             continue
         end
 
@@ -121,7 +123,7 @@ local function applyHeldLight(owner)
             continue
         end
 
-        if (!owner:Visible(target)) then
+        if (!isInLineOfSight(origin, target, owner)) then
             debugLine(origin, targetEyes, blockedColor)
             continue
         end
@@ -166,7 +168,7 @@ local function healingTick()
         end
 
         ent.scp427Exposure = math.max(ent.scp427Exposure - SCP427.Config.exposure.decayPerTick, 0)
-        --SCP427.DebugPrint(ent, "exposure decayed to", ent.scp427Exposure)
+        SCP427.DebugPrint(ent, "exposure decayed to", ent.scp427Exposure)
 
         if (ent.scp427Exposure == 0) then
             exposedEntities[ent] = nil
