@@ -2,7 +2,7 @@ SWEP.PrintName = "SCP-427"
 SWEP.Author = "Endless"
 SWEP.Contact = "Endless@jaioleeming.com"
 SWEP.Purpose = "SCP-427 is a small, spherical, ornately carved locket made of a polished silver material."
-SWEP.Instructions = "Left-click: Open/Close locket"
+SWEP.Instructions = "Left-click: Open/Close locket\n Right-click: Drop locket"
 SWEP.Category = "SCPs"
 SWEP.Spawnable = true
 SWEP.AdminOnly = true
@@ -49,4 +49,11 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:SecondaryAttack()
+    local owner = self:GetOwner()
+
+    if (SERVER) then
+        if (IsValid(owner)) then
+            owner:DropWeapon(self)
+        end
+    end
 end
