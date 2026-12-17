@@ -1,7 +1,7 @@
 local healedColor = Color(0, 255, 0)
 local blockedColor = Color(255, 0, 0)
 local outsideConeColor = Color(255, 255, 0)
-local coneColor = Color(0, 150, 255)
+local coneColor = Color(0, 150, 255, 20)
 
 local exposedEntities = {}
 
@@ -52,6 +52,48 @@ local function healTarget(target)
     SCP427.DebugPrint(target, "exposed for", SCP427.Config.exposure.gainPerTick)
 end
 
+local function canBeAffected(target)
+    if (!target:IsPlayer() && !target:IsNPC()) then
+        return false
+    end
+
+    if (target:Health() <= 0) then
+        return false
+    end
+
+    return true
+end
+
+local function isInLineOfSight(origin, target, ignoreEnt)
+    local trace = util.TraceLine({
+        start = origin,
+        endpos = target:EyePos(),
+        filter = ignoreEnt,
+        mask = MASK_BLOCKLOS,
+    })
+
+    return !trace.Hit
+end
+
+local function applyDroppedLight(locket)
+    local origin = locket:WorldSpaceCenter()
+    local radius = SCP427.Config.light.dropped.range
+    debugSphere(origin, radius, coneColor)
+
+    for _, target in ipairs(ents.FindInSphere(origin, radius)) do
+        if (!canBeAffected(target)) then
+            continue
+        end
+
+        if (isInLineOfSight(origin, target, locket)) then
+            healTarget(target)
+            debugLine(origin, target:EyePos(), healedColor)
+        else
+            debugLine(origin, target:EyePos(), blockedColor)
+        end
+    end
+end
+
 local function applyHeldLight(owner)
     healTarget(owner)
 
@@ -67,12 +109,8 @@ local function applyHeldLight(owner)
         if (target == owner) then
             continue
         end
-
-        if (!target:IsPlayer() && !target:IsNPC()) then
-            continue
-        end
-
-        if (target:Health() <= 0) then
+        
+        if (!canBeAffected(target)) then
             continue
         end
 
@@ -85,7 +123,7 @@ local function applyHeldLight(owner)
             continue
         end
 
-        if (!owner:Visible(target)) then
+        if (!isInLineOfSight(origin, target, owner)) then
             debugLine(origin, targetEyes, blockedColor)
             continue
         end
@@ -103,6 +141,7 @@ local function healingTick()
 
         local owner = locket:GetOwner()
         if (!IsValid(owner)) then -- dropped
+            applyDroppedLight(locket)
             continue
         end
 

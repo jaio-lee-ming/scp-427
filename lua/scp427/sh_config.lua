@@ -10,7 +10,6 @@ SCP427.Config = {
         },
         dropped = {
             range = 300,
-            coneAngle = 180,
         },
     },
 
