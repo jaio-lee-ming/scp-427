@@ -41,12 +41,18 @@ local function debugCone(owner, origin, range, coneAngle)
 end
 
 local function healTarget(target)
-    target:SetHealth(target:Health() + SCP427.Config.light.healthPerTick)
-    target.scp427LastHealed = CurTime()
-    SCP427.DebugPrint(target, "healed for", SCP427.Config.light.healthPerTick)
+    local healthPerTick = SCP427.Config.light.healthPerTick
+    if (target:GetNW2Int("SCP427_Stage", 0) == #SCP427.Config.transform.stages) then
+        healthPerTick = healthPerTick * 5
+    end
+
+    target:SetHealth(math.min(target:Health() + healthPerTick, target:GetMaxHealth()))
+    SCP427.DebugPrint(target, "healed for", healthPerTick)
 
     target.scp427Exposure = (target.scp427Exposure or 0) + SCP427.Config.exposure.gainPerTick
     SCP427.DebugPrint(target, "exposed for", SCP427.Config.exposure.gainPerTick)
+
+    SCP427.CheckExposure(target)
 end
 
 local function canBeAffected(target)
@@ -106,7 +112,7 @@ local function applyHeldLight(owner)
         if (target == owner) then
             continue
         end
-        
+
         if (!canBeAffected(target)) then
             continue
         end
