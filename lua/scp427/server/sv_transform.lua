@@ -37,12 +37,11 @@ end)
 
 local function stripNPCWeapons(npc)
     for _, wep in ipairs(npc:GetWeapons()) do
-        if IsValid(wep) then
+        if (IsValid(wep)) then
             wep:Remove()
         end
     end
 end
-
 
 function SCP427.CheckExposure(target)
     local exposure = target.scp427Exposure
