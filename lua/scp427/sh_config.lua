@@ -20,14 +20,14 @@ SCP427.Config = {
         stages = {
             {
                 threshold = 5,
-                message = "You feel a warm kiss of light.",
+                message = "You feel a warm kiss of light...",
                 dmgMultiplier = 1,
                 speedMultiplier = 1,
                 resistanceMultiplier = 1,
             },
             {
                 threshold = 20,
-                message = "You feel strong",
+                message = "You feel strong...",
                 dmgMultiplier = 1.5,
                 speedMultiplier = 1.3,
                 resistanceMultiplier = 0.8,
@@ -41,7 +41,7 @@ SCP427.Config = {
             },
             {
                 threshold = 100,
-                message = "You thirst for flesh.",
+                message = "You thirst for flesh!!!",
                 dmgMultiplier = 3,
                 speedMultiplier = 2,
                 resistanceMultiplier = 0.3,
