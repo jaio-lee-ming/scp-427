@@ -68,3 +68,10 @@ function SCP427.CheckExposure(target)
         end
     end
 end
+
+local function resetExposure(ply)
+    ply.scp427Exposure = 0
+    ply:SetNW2Int("SCP427_Stage", 0)
+end
+
+hook.Add("PlayerSpawn", "SCP427_DeathReset", resetExposure)
