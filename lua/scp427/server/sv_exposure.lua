@@ -3,8 +3,6 @@ local blockedColor = Color(255, 0, 0)
 local outsideConeColor = Color(255, 255, 0)
 local coneColor = Color(0, 150, 255, 20)
 
-local exposedEntities = {}
-
 local function debugLine(startPos, endPos, color)
     if (!SCP427.Config.debug) then
         return
@@ -43,13 +41,18 @@ local function debugCone(owner, origin, range, coneAngle)
 end
 
 local function healTarget(target)
-    target:SetHealth(target:Health() + SCP427.Config.light.healthPerTick)
-    target.scp427LastHealed = CurTime()
-    SCP427.DebugPrint(target, "healed for", SCP427.Config.light.healthPerTick)
+    local healthPerTick = SCP427.Config.light.healthPerTick
+    if (target:GetNW2Int("SCP427_Stage", 0) == #SCP427.Config.transform.stages) then
+        healthPerTick = healthPerTick * 5
+    end
+
+    target:SetHealth(math.min(target:Health() + healthPerTick, target:GetMaxHealth()))
+    SCP427.DebugPrint(target, "healed for", healthPerTick)
 
     target.scp427Exposure = (target.scp427Exposure or 0) + SCP427.Config.exposure.gainPerTick
-    exposedEntities[target] = true
     SCP427.DebugPrint(target, "exposed for", SCP427.Config.exposure.gainPerTick)
+
+    SCP427.CheckExposure(target)
 end
 
 local function canBeAffected(target)
@@ -109,7 +112,7 @@ local function applyHeldLight(owner)
         if (target == owner) then
             continue
         end
-        
+
         if (!canBeAffected(target)) then
             continue
         end
@@ -154,24 +157,6 @@ local function healingTick()
         else -- holstered
             healTarget(owner)
             debugSphere(owner:WorldSpaceCenter(), 20, healedColor)
-        end
-    end
-
-    for ent in pairs(exposedEntities) do
-        if (!IsValid(ent)) then
-            exposedEntities[ent] = nil
-            continue
-        end
-
-        if (ent.scp427LastHealed == CurTime()) then
-            continue
-        end
-
-        ent.scp427Exposure = math.max(ent.scp427Exposure - SCP427.Config.exposure.decayPerTick, 0)
-        SCP427.DebugPrint(ent, "exposure decayed to", ent.scp427Exposure)
-
-        if (ent.scp427Exposure == 0) then
-            exposedEntities[ent] = nil
         end
     end
 end
