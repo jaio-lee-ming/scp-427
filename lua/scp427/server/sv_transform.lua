@@ -35,6 +35,15 @@ hook.Add("EntityTakeDamage", "SCP427_StageDamage", function(target, dmgInfo)
     applyResistance(target, dmgInfo)
 end)
 
+local function stripNPCWeapons(npc)
+    for _, wep in ipairs(npc:GetWeapons()) do
+        if IsValid(wep) then
+            wep:Remove()
+        end
+    end
+end
+
+
 function SCP427.CheckExposure(target)
     local exposure = target.scp427Exposure
 
@@ -57,7 +66,12 @@ function SCP427.CheckExposure(target)
 
     if (stage == #SCP427.Config.transform.stages) then
         target:SetModel(SCP427.Config.models.zombieModel)
-        -- set aggro, strip weapons, give SCP-427 swep
+        if (target:IsPlayer()) then
+            target:StripWeapons()
+        else
+            stripNPCWeapons(target)
+        end
+        -- set aggro, give SCP-427 swep
     elseif (stage == 3) then
         if (!target:IsPlayer()) then
             -- do same but for NPC logic (check blood as well)
