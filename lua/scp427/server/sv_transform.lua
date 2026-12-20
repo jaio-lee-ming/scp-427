@@ -109,7 +109,7 @@ function SCP427.CheckExposure(target)
 
             for _, ply in player.Iterator() do
                 if (SCP427.IsFleshBeast(ply)) then
-                    ply:AddEntityRelationship(ply, D_LI, 99)
+                    ent:AddEntityRelationship(ply, D_LI, 99)
                 end
             end
         end
