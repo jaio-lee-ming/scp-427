@@ -42,7 +42,7 @@ end
 
 local function healTarget(target)
     local healthPerTick = SCP427.Config.light.healthPerTick
-    if (target:GetNW2Int("SCP427_Stage", 0) == #SCP427.Config.transform.stages) then
+    if (SCP427.IsFleshBeast(target)) then
         healthPerTick = healthPerTick * 5
     end
 
@@ -61,6 +61,10 @@ local function canBeAffected(target)
     end
 
     if (target:Health() <= 0) then
+        return false
+    end
+
+    if (target:GetBloodColor() == BLOOD_COLOR_MECH) then
         return false
     end
 

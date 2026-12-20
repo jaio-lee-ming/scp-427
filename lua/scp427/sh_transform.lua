@@ -11,3 +11,8 @@ hook.Add("Move", "SCP427_StageSpeed", function(ply, mv)
     mv:SetForwardSpeed(mv:GetForwardSpeed() * multiplier)
     mv:SetSideSpeed(mv:GetSideSpeed() * multiplier)
 end)
+
+function SCP427.IsFleshBeast(ent)
+    local finalStage = #SCP427.Config.transform.stages
+    return ent:GetNW2Int("SCP427_Stage") == finalStage
+end
